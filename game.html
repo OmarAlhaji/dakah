@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دكة 🛋️ — اللعبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <style>
+    /* ══════════════════════════════════════
+       GAME PAGE — ENHANCED STYLES
+    ══════════════════════════════════════ */
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+        height: 100%; margin: 0; padding: 0;
+        overflow-x: hidden;
+    }
+
+    body {
+        display: flex; flex-direction: column;
+        min-height: 100dvh;
+    }
+
+    /* ── App container fills screen ── */
+    .app-container {
+        display: flex !important;
+        flex-direction: column;
+        min-height: 100dvh;
+        padding: 0 !important;
+    }
+
+    #screen-game {
+        display: flex !important;
+        flex-direction: column;
+        min-height: 100dvh;
+        padding: 0;
+    }
+
+    /* ══════════════════════════════════════
+       GAME HEADER — fixed, glass style
+    ══════════════════════════════════════ */
+    .game-header {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: clamp(6px, 1.5vw, 14px);
+        padding: clamp(8px, 1.8vw, 14px) clamp(10px, 3vw, 28px);
+        background: rgba(4, 3, 18, 0.97) !important;
+        border-bottom: 1px solid rgba(212,154,15,0.20) !important;
+        box-shadow: 0 2px 30px rgba(0,0,0,0.7), 0 0 60px rgba(108,99,255,0.06) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        min-height: unset !important;
+        animation: headerDrop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes headerDrop {
+        from { transform: translateY(-110%); opacity: 0; }
+        to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ── Team Score Cards ── */
+    .team-score {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        padding: clamp(8px,1.5vw,14px) clamp(12px,2vw,22px) !important;
+        border-radius: 16px !important;
+        background: rgba(12,9,40,0.85) !important;
+        border: 1.5px solid rgba(255,255,255,0.07) !important;
+        min-width: clamp(80px, 12vw, 130px) !important;
+        position: relative;
+        transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1) !important;
+        animation: cardFadeIn 0.6s ease both;
+    }
+    .team-score::before {
+        content: '';
+        position: absolute; inset: 0;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(var(--tc-rgb,212,154,15),0.08), transparent);
+        opacity: 0; transition: opacity 0.3s;
+    }
+    .team-score.active {
+        border-color: var(--tc, var(--gold)) !important;
+        box-shadow:
+            0 0 0 1px var(--tc, var(--gold)),
+            0 0 25px rgba(212,154,15,0.25),
+            0 8px 30px rgba(0,0,0,0.5) !important;
+        transform: translateY(-4px) scale(1.04) !important;
+    }
+    .team-score.active::before { opacity: 1; }
+
+    .team-name {
+        font-size: clamp(0.72rem, 1.4vw, 0.9rem) !important;
+        font-weight: 800 !important;
+        color: rgba(255,255,255,0.55) !important;
+        margin-bottom: 3px;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+    .team-score.active .team-name { color: rgba(255,255,255,0.85) !important; }
+
+    .score-value {
+        font-size: clamp(1.5rem, 3.5vw, 2.2rem) !important;
+        font-weight: 900 !important;
+        color: #fff !important;
+        line-height: 1 !important;
+        transition: all 0.3s;
+        font-variant-numeric: tabular-nums;
+    }
+    .team-score.active .score-value {
+        color: var(--tc, var(--tg)) !important;
+        text-shadow: 0 0 20px currentColor !important;
+    }
+
+    /* Score bump animation */
+    @keyframes scoreBump {
+        0%   { transform: scale(1); }
+        40%  { transform: scale(1.35); }
+        70%  { transform: scale(0.92); }
+        100% { transform: scale(1); }
+    }
+    .score-bump { animation: scoreBump 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+
+    /* ── Round indicator ── */
+    .center-counters {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        order: -1;
+        width: 100%;
+        margin-bottom: 4px;
+    }
+    .round-indicator {
+        display: flex !important;
+        align-items: baseline;
+        gap: 4px;
+        font-size: clamp(0.85rem, 1.5vw, 1rem) !important;
+        font-weight: 700 !important;
+        color: rgba(255,255,255,0.45) !important;
+        background: rgba(255,255,255,0.04) !important;
+        border: 1px solid rgba(255,255,255,0.07) !important;
+        padding: 5px 16px !important;
+        border-radius: 50px !important;
+        letter-spacing: 0.5px;
+    }
+    .round-indicator span:nth-child(2) {
+        font-size: clamp(1rem, 2vw, 1.4rem) !important;
+        font-weight: 900 !important;
+        color: var(--gold) !important;
+    }
+
+    /* ══════════════════════════════════════
+       GAME BOARD
+    ══════════════════════════════════════ */
+    .game-board {
+        flex: 1;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: clamp(16px, 4vw, 36px) clamp(12px, 4vw, 32px) !important;
+        width: 100%;
+    }
+
+    /* ── View sections ── */
+    .view-section { max-width: 760px !important; width: 100%; }
+    .view-section.active { display: flex !important; flex-direction: column; align-items: center; }
+
+    @keyframes viewIn {
+        from { opacity: 0; transform: translateY(28px) scale(0.97); }
+        to   { opacity: 1; transform: translateY(0)    scale(1); }
+    }
+    .view-section.active { animation: viewIn 0.45s cubic-bezier(0.34,1.2,0.64,1) both !important; }
+
+    /* ── Turn announcement ── */
+    .turn-announcement {
+        font-size: clamp(1.1rem, 2.5vw, 1.5rem) !important;
+        color: rgba(255,255,255,0.75) !important;
+        margin-bottom: clamp(14px, 3vw, 22px) !important;
+        text-align: center;
+    }
+    .turn-announcement span {
+        color: var(--gold) !important;
+        font-weight: 900 !important;
+    }
+
+    /* ── Categories grid ── */
+    #view-categories { width: 100%; }
+    .categories-grid {
+        width: 100%;
+        display: grid !important;
+    }
+
+    /* ── Question Card ── */
+    .question-card {
+        height: clamp(260px, 42vh, 380px) !important;
+        border-radius: 24px !important;
+        filter: drop-shadow(0 12px 40px rgba(0,0,0,0.55));
+        transition: filter 0.3s;
+    }
+    .question-card:hover { filter: drop-shadow(0 16px 50px rgba(212,154,15,0.2)); }
+
+    .card-front, .card-back {
+        border-radius: 24px !important;
+        border: 1.5px solid rgba(212,154,15,0.18) !important;
+        background: rgba(8,6,32,0.97) !important;
+    }
+    .card-front {
+        background: linear-gradient(160deg, rgba(14,11,42,0.98) 0%, rgba(8,6,28,0.98) 100%) !important;
+    }
+    .card-back {
+        background: linear-gradient(160deg, rgba(8,20,12,0.98) 0%, rgba(6,16,10,0.98) 100%) !important;
+        border-color: rgba(0,200,80,0.25) !important;
+    }
+    .card-front h3 {
+        font-size: clamp(1.1rem, 2.5vw, 1.55rem) !important;
+        line-height: 1.55 !important;
+        color: var(--t1) !important;
+    }
+    .card-back p {
+        font-size: clamp(1.1rem, 2.8vw, 1.65rem) !important;
+        color: #5fffab !important;
+        font-weight: 900 !important;
+        text-shadow: 0 0 30px rgba(95,255,171,0.4);
+    }
+    .card-back h3 { color: rgba(255,255,255,0.4) !important; font-size: 0.9rem !important; }
+
+    .category-badge {
+        background: rgba(212,154,15,0.12) !important;
+        border: 1px solid rgba(212,154,15,0.3) !important;
+        color: var(--gold) !important;
+        border-radius: 50px !important;
+        padding: 5px 16px !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        margin-bottom: 14px;
+        letter-spacing: 0.3px;
+    }
+    .hint {
+        color: rgba(255,255,255,0.22) !important;
+        font-size: 0.82rem !important;
+        margin-top: 14px;
+        animation: blink 2.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:.3} 50%{opacity:.7} }
+
+    /* ── Answer Controls ── */
+    .controls-area {
+        width: 100%;
+        animation: viewIn 0.4s ease both;
+        text-align: center;
+    }
+    .controls-area h3 {
+        font-size: clamp(0.95rem, 2vw, 1.15rem) !important;
+        color: rgba(255,255,255,0.75) !important;
+        margin-bottom: 12px !important;
+    }
+    .who-answered-btns {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    /* ── Event card ── */
+    .event-card {
+        background: linear-gradient(160deg, rgba(14,10,42,0.98), rgba(8,6,28,0.98)) !important;
+        border: 1.5px solid rgba(212,154,15,0.25) !important;
+        border-radius: 24px !important;
+        padding: clamp(28px, 5vw, 48px) clamp(20px, 4vw, 40px) !important;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 60px rgba(108,99,255,0.08) !important;
+        text-align: center;
+        animation: viewIn 0.5s cubic-bezier(0.34,1.2,0.64,1) both !important;
+        width: 100%;
+    }
+    .event-icon {
+        font-size: clamp(2.5rem, 6vw, 4rem) !important;
+        animation: float 3s ease-in-out infinite;
+        display: block; margin-bottom: 16px;
+    }
+
+    /* ── Turn overlay ── */
+    .turn-content h1 {
+        font-size: clamp(2rem, 6vw, 3.5rem) !important;
+    }
+
+    /* ── Reward overlay ── */
+    .reward-card {
+        border-radius: 28px !important;
+        max-width: min(92vw, 420px) !important;
+    }
+
+    /* ══════════════════════════════════════
+       RAMADAN DECORATIONS
+    ══════════════════════════════════════ */
+    .rd-deco {
+        position: absolute;
+        inset: 0; pointer-events: none;
+        overflow: hidden; z-index: 0;
+    }
+    .rd-item {
+        position: absolute;
+        font-size: clamp(1rem, 2vw, 1.5rem);
+        opacity: 0.55;
+        animation: rdFloat 4s ease-in-out infinite;
+        pointer-events: none;
+        user-select: none;
+    }
+    .rd-item:nth-child(1) { top: 18%; right:  3%; animation-duration: 4.2s; animation-delay: 0s;    font-size: clamp(1.1rem,2.2vw,1.7rem); opacity: 0.7; }
+    .rd-item:nth-child(2) { top: 55%; right:  7%; animation-duration: 3.6s; animation-delay: 0.8s;  font-size: clamp(0.8rem,1.4vw,1.1rem); }
+    .rd-item:nth-child(3) { top: 25%; left:   3%; animation-duration: 5.0s; animation-delay: 0.3s;  font-size: clamp(0.9rem,1.6vw,1.2rem); }
+    .rd-item:nth-child(4) { top: 65%; left:   5%; animation-duration: 3.8s; animation-delay: 1.2s;  font-size: clamp(0.7rem,1.2vw,0.95rem);}
+    .rd-item:nth-child(5) { top: 40%; right: 15%; animation-duration: 4.5s; animation-delay: 0.5s;  font-size: clamp(0.8rem,1.3vw,1.05rem);}
+    .rd-item:nth-child(6) { top: 75%; left:  18%; animation-duration: 3.9s; animation-delay: 1.8s;  font-size: clamp(0.7rem,1.1vw,0.9rem); }
+    @keyframes rdFloat {
+        0%, 100% { transform: translateY(0)   rotate(0deg);   }
+        30%      { transform: translateY(-6px) rotate(4deg);   }
+        70%      { transform: translateY(-3px) rotate(-3deg);  }
+    }
+
+    /* ── Mute button ── */
+    .btn-mute {
+        position: absolute;
+        top: 50%; left: clamp(8px, 2vw, 18px);
+        transform: translateY(-50%);
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 50%;
+        width: 38px; height: 38px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; cursor: pointer;
+        transition: all 0.25s; z-index: 10;
+        color: rgba(255,255,255,0.65);
+    }
+    .btn-mute:hover  { background: rgba(212,154,15,0.15); border-color: rgba(212,154,15,0.35); color: var(--gold); transform: translateY(-50%) scale(1.1); }
+    .btn-mute.muted  { color: rgba(255,255,255,0.25); }
+    .btn-mute.muted:hover { color: rgba(255,100,100,0.8); }
+
+    /* header needs relative for absolute children */
+    .game-header { position: relative !important; }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ══════════════════════════════════════ */
+
+    /* Tablet */
+    @media (max-width: 768px) {
+        .center-counters { order: 0; width: auto; margin-bottom: 0; }
+        .game-header { gap: 8px !important; padding: 8px 10px !important; }
+        .round-indicator { padding: 4px 12px !important; font-size: 0.8rem !important; }
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+        .game-header {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+            justify-items: center;
+            padding: 8px !important;
+            gap: 6px !important;
+        }
+        .center-counters {
+            grid-column: 1 / -1;
+            order: -1;
+        }
+        .team-score { min-width: unset !important; width: 100%; }
+        .game-board { padding: 12px 8px !important; }
+        .question-card { height: clamp(230px, 45vh, 300px) !important; }
+    }
+
+    /* Very small screens */
+    @media (max-width: 360px) {
+        .score-value { font-size: 1.3rem !important; }
+        .team-name   { font-size: 0.68rem !important; }
+    }
+
+    /* Large screens */
+    @media (min-width: 1200px) {
+        .game-board { padding: 40px 60px !important; }
+        .view-section { max-width: 860px !important; }
+    }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+
+    <div class="app-container">
+
+        <!-- Turn Overlay -->
+        <div id="turn-overlay" class="turn-overlay hidden">
+            <div class="turn-content">
+                <h2>دور فريق</h2>
+                <h1 id="overlay-team-name">الفريق</h1>
+                <div class="turn-pulse-ring"></div>
+            </div>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <section id="screen-game" class="screen active">
+
+            <header class="game-header" id="game-header-dynamic"></header>
+
+            <main class="game-board">
+
+                <!-- Category Selection -->
+                <div id="view-categories" class="view-section active">
+                    <h2 class="turn-announcement">دور فريق: <span id="current-team-turn">...</span></h2>
+                    <div class="categories-grid" id="categories-container"></div>
+                </div>
+
+                <!-- Surprise Event -->
+                <div id="view-event" class="view-section">
+                    <div class="event-card">
+                        <div class="event-icon">⚡</div>
+                        <h2 id="event-title">مفاجأة!</h2>
+                        <p id="event-desc">وصف المفاجأة هنا...</p>
+                        <button class="btn-primary" onclick="game.resolveEvent()">تابع</button>
+                    </div>
+                </div>
+
+                <!-- Question -->
+                <div id="view-question" class="view-section">
+                    <div class="question-card" id="question-card" onclick="game.flipCard()">
+                        <div class="card-inner" id="q-card-inner">
+                            <div class="card-front">
+                                <span class="category-badge" id="q-category">فئة</span>
+                                <h3 id="q-text">نص السؤال يظهر هنا؟</h3>
+                                <p class="hint">اضغط لإظهار الإجابة</p>
+                            </div>
+                            <div class="card-back">
+                                <h3>الإجابة:</h3>
+                                <p id="a-text">الإجابة الصحيحة</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="controls-area hidden" id="answer-controls">
+                        <h3 style="color:white; margin-bottom:10px;">مين اللي جاوب؟ 🤔</h3>
+                        <div class="who-answered-btns" id="who-answered-btns"></div>
+                    </div>
+
+                    <!--
+                    <div class="help-actions">
+                        <button class="btn-help" id="btn-help" onclick="game.useHelp()">
+                            <span class="help-icon">💡</span>
+                            مساعدة
+                        </button>
+                    </div>
+                    -->
+                </div>
+
+            </main>
+        </section>
+
+    </div>
+
+    <!-- Streak Banner -->
+    <div class="streak-banner" id="streak-banner"></div>
+
+    <!-- Reward Overlay -->
+    <div id="reward-overlay" class="reward-overlay hidden">
+        <div class="reward-card" id="reward-card">
+            <div class="reward-sparkles" id="reward-sparkles"></div>
+            <div class="reward-icon-wrap">
+                <div class="reward-icon" id="reward-icon">🌙</div>
+            </div>
+            <div class="reward-badge" id="reward-badge">مكافأة</div>
+            <h2 class="reward-name" id="reward-name">بركة القمر</h2>
+            <p class="reward-desc" id="reward-desc">+١٥٠ نقطة!</p>
+            <div class="reward-team-tag" id="reward-team-tag">فريق الصقور</div>
+            <div class="reward-tap-hint">اضغط في أي مكان للمتابعة ↓</div>
+        </div>
+    </div>
+
+    <div class="game-toast" id="game-toast"></div>
+
+    <!-- Audio handled by Web Audio API in common.js -->
+
+    <script src="questions.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

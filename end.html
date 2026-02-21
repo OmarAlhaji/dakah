@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دكة 🛋️ — النتائج</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+
+    <div class="app-container">
+        <section id="screen-end" class="screen active">
+            <div class="winner-animation">
+                <div class="confetti-wrap" id="confetti-wrap"></div>
+                <h1>🎉 مبروك للفائز! 🎉</h1>
+                <h2 id="winner-name" class="winner-name">الفريق الفائز</h2>
+                <div id="winner-players" class="winner-players"></div>
+                <div class="final-scores" id="final-scores-container"></div>
+                <div class="end-actions">
+                    <button class="btn-primary btn-glow" onclick="playAgain()">لعب مرة أخرى 🔄</button>
+                    <button class="btn-secondary" onclick="goHome()">الرئيسية 🏠</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="game-toast" id="game-toast"></div>
+
+    <!-- Win sound handled by Web Audio API in common.js -->
+    <script src="questions.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/end.js"></script>
+</body>
+</html>
